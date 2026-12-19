@@ -1,8 +1,10 @@
 ---
 import Base from '../layouts/Base.astro';
 import Board from './Board.astro';
+import Reels from './Reels.astro';
+import Seats from './Seats.astro';
 import Contact from './Contact.astro';
-import { t, INSTAGRAM, TIKTOK } from '../content.js';
+import { t, INSTAGRAM, TIKTOK, EMAIL } from '../content.js';
 
 const { lang } = Astro.props;
 const c = t[lang];
@@ -11,12 +13,13 @@ const c = t[lang];
   <header class="top">
     <a class="logo" href={lang === 'es' ? '/' : '/en/'}>Afuera <span>Talent</span></a>
     <nav class="menu" aria-label="Menu">
-      <a href="#talento">{c.nav.talent}</a>
+      <a href="#embarque">{c.nav.creators}</a>
       <a href="#marcas">{c.nav.brands}</a>
-      <a href="#nosotros">{c.nav.about}</a>
-      <a href="#hablemos">{c.nav.contact}</a>
+      <a href="#condiciones">{c.nav.terms}</a>
+      <a href="#preguntas">{c.nav.faq}</a>
     </nav>
-    <a class="lang" href={c.other.href} hreflang={c.other.code.toLowerCase()}>{c.other.code}</a>
+    <a class="lang" href={c.other.href} hreflang={c.other.code.toLowerCase()} aria-label={c.other.name}>{c.other.code}</a>
+    <a class="btn amber small" href="#embarque">{c.nav.cta}</a>
   </header>
 
   <main>
@@ -25,50 +28,75 @@ const c = t[lang];
         <h1>{c.hero.h1}</h1>
         <div class="hero-side">
           <p>{c.hero.sub}</p>
-          <p class="links">
-            <a class="arrow" href="#hablemos" data-pick="marca">{c.hero.brand} ↗</a>
-            <a class="arrow" href="#hablemos" data-pick="creador">{c.hero.creator} ↗</a>
+          <p class="hero-ctas">
+            <a class="btn ink" href="#embarque">{c.hero.creator}</a>
+            <a class="btn line" href="#marcas">{c.hero.brand}</a>
           </p>
         </div>
       </div>
       <Board b={c.board} />
     </section>
 
-    <section class="band" id="nosotros">
-      <p class="manifesto">{c.about.big}</p>
-      <div class="split">
-        <p>{c.about.a}</p>
-        <p>{c.about.b}</p>
-      </div>
+    <section class="picks" aria-label={`${c.pick.creator.small}, ${c.pick.brand.small}`}>
+      <a class="pick cobalt" href="#embarque">
+        <span class="pick-big">{c.pick.creator.big}</span>
+        <span class="pick-p">{c.pick.creator.p}</span>
+      </a>
+      <a class="pick amber" href="#marcas">
+        <span class="pick-big">{c.pick.brand.big}</span>
+        <span class="pick-p">{c.pick.brand.p}</span>
+      </a>
     </section>
 
-    <section class="band rule" id="talento">
+    <Reels r={c.reels} />
+
+    <Seats s={c.seats} />
+
+    <section class="band fare-band" id="condiciones">
       <div class="head">
-        <h2>{c.talent.h}</h2>
-        <p>{c.talent.p}</p>
+        <h2>{c.fare.h}</h2>
+        <p>{c.fare.p}</p>
       </div>
-      <div class="cols">
-        <div>
-          <h3>{c.talent.doH}</h3>
-          <ul class="lines">{c.talent.do.map((x) => <li>{x}</li>)}</ul>
+      <div class="ticket">
+        <div class="ticket-stub">
+          <span class="ticket-name">{c.fare.ticket}</span>
+          <span class="ticket-code" aria-hidden="true">AFT</span>
         </div>
-        <div>
-          <h3>{c.talent.lookH}</h3>
-          <ul class="lines">{c.talent.look.map((x) => <li>{x}</li>)}</ul>
-        </div>
+        <dl class="ticket-rows">
+          {c.fare.rows.map(([k, v]) => (
+            <div><dt>{k}</dt><dd>{v}</dd></div>
+          ))}
+        </dl>
       </div>
-      <a class="arrow" href="#hablemos" data-pick="creador">{c.talent.cta} ↗</a>
     </section>
 
-    <section class="band blue" id="marcas">
+    <section class="band brands-band" id="marcas">
       <div class="head">
         <h2>{c.brands.h}</h2>
         <p>{c.brands.p}</p>
       </div>
-      <ul class="big">{c.brands.list.map((x) => <li>{x}</li>)}</ul>
-      <div class="after">
-        <p>{c.brands.process}</p>
-        <a class="arrow" href="#hablemos" data-pick="marca">{c.brands.cta} ↗</a>
+      <h3 class="sub">{c.brands.stepsH}</h3>
+      <ol class="steps">
+        {c.brands.steps.map(([k, v]) => (
+          <li><strong>{k}</strong><span>{v}</span></li>
+        ))}
+      </ol>
+      <h3 class="sub">{c.brands.sectorsH}</h3>
+      <ul class="chips" role="list">{c.brands.sectors.map((x) => <li>{x}</li>)}</ul>
+      <a class="btn paper" href="#hablemos" data-pick="marca">{c.brands.cta}</a>
+    </section>
+
+    <section class="band faq-band" id="preguntas">
+      <div class="faq">
+        <h2>{c.faq.h}</h2>
+        <div class="faq-list">
+          {c.faq.items.map(([q, a]) => (
+            <details>
+              <summary>{q}</summary>
+              <p>{a}</p>
+            </details>
+          ))}
+        </div>
       </div>
     </section>
 
@@ -76,12 +104,13 @@ const c = t[lang];
   </main>
 
   <footer class="foot">
-    <p class="foot-word">Afuera</p>
+    <p class="foot-word" aria-hidden="true">Afuera</p>
     <div class="foot-row">
-      <span>Afuera Talent · {c.foot.where}</span>
+      <span>Afuera Talent, {c.foot.where}</span>
       <span class="social">
-        <a href={INSTAGRAM}>Instagram ↗</a>
-        <a href={TIKTOK}>TikTok ↗</a>
+        <a href={INSTAGRAM}>Instagram</a>
+        <a href={TIKTOK}>TikTok</a>
+        <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
       </span>
       <span>© {new Date().getFullYear()}</span>
     </div>

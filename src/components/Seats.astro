@@ -1,0 +1,103 @@
+---
+// Mapa de asientos del primer grupo de creadores.
+// Al elegir un asiento libre se rellena la tarjeta de embarque y el formulario.
+import { SEATS } from '../content.js';
+const { s } = Astro.props;
+const rows = Array.from({ length: SEATS.rows }, (_, i) => i + 1);
+const total = SEATS.rows * SEATS.letters.length;
+const freeCount = total - SEATS.taken.length;
+// El primer asiento libre sale ya elegido, para que la tarjeta no esté vacía.
+const first = rows.flatMap((n) => SEATS.letters.map((l) => `${n}${l}`)).find((id) => !SEATS.taken.includes(id));
+---
+<section class="band seats-band" id="embarque">
+  <div class="head">
+    <h2>{s.h}</h2>
+    <p>{s.p}</p>
+  </div>
+  <div class="seats-grid">
+    <div class="seats-look">
+      <h3>{s.lookH}</h3>
+      <ul class="look">{s.look.map((x) => <li>{x}</li>)}</ul>
+    </div>
+
+    <div class="seats-ui">
+      <div class="cabin" role="group" aria-label={s.cabin}>
+        <div class="nose" aria-hidden="true"></div>
+        <div class="cabin-letters" aria-hidden="true">
+          <span>{SEATS.letters[0]}</span><span>{SEATS.letters[1]}</span><span></span><span>{SEATS.letters[2]}</span><span>{SEATS.letters[3]}</span>
+        </div>
+        {rows.map((n) => (
+          <div class="cabin-row">
+            {SEATS.letters.map((l, i) => {
+              const id = `${n}${l}`;
+              const taken = SEATS.taken.includes(id);
+              return (
+                <>
+                  {i === 2 && <span class="aisle" aria-hidden="true">{n}</span>}
+                  <button
+                    type="button"
+                    class={`seat${taken ? ' taken' : ''}`}
+                    data-seat={id}
+                    aria-pressed={id === first ? 'true' : 'false'}
+                    aria-label={`${s.seat} ${id}, ${taken ? s.taken : s.free}`}
+                  >{id}</button>
+                </>
+              );
+            })}
+          </div>
+        ))}
+      </div>
+
+      <div class="pass" id="pass" aria-live="polite" data-taken-note={s.takenNote}>
+        <div class="pass-top">
+          <span class="pass-brand">Afuera Talent</span>
+          <span class="pass-left">{s.left(freeCount)}</span>
+        </div>
+        <div class="pass-seat">
+          <span class="pass-k">{s.seat}</span>
+          <span class="pass-v" id="pass-seat">{first}</span>
+        </div>
+        <dl class="pass-grid">
+          <div><dt>{s.group}</dt><dd>{s.groupV}</dd></div>
+          <div><dt>{s.dep}</dt><dd>{s.depV}</dd></div>
+          <div class="wide"><dt>{s.to}</dt><dd>{s.toV}</dd></div>
+        </dl>
+        <p class="pass-note" id="pass-note"></p>
+        <a class="btn amber" id="pass-book" href="#hablemos" data-pick="creador" data-seat={first}>{s.book}</a>
+        <ul class="legend" aria-hidden="true">
+          <li><i class="k-free"></i>{s.free}</li>
+          <li><i class="k-taken"></i>{s.taken}</li>
+          <li><i class="k-mine"></i>{s.mine}</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const pass = document.getElementById('pass');
+  const seatOut = document.getElementById('pass-seat');
+  const note = document.getElementById('pass-note');
+  const book = document.getElementById('pass-book');
+  const seats = [...document.querySelectorAll('.seat')];
+
+  seats.forEach((b) => b.addEventListener('click', () => {
+    const id = b.dataset.seat;
+    if (b.classList.contains('taken')) {
+      seats.forEach((x) => x.setAttribute('aria-pressed', 'false'));
+      seatOut.textContent = id;
+      note.textContent = pass.dataset.takenNote;
+      book.hidden = true;
+      pass.classList.remove('picked');
+      return;
+    }
+    seats.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    seatOut.textContent = id;
+    note.textContent = '';
+    book.hidden = false;
+    book.dataset.seat = id;
+    pass.classList.remove('picked');
+    void pass.offsetWidth;
+    pass.classList.add('picked');
+  }));
+</script>

@@ -2,16 +2,17 @@
 import { EMAIL } from '../content.js';
 const { c } = Astro.props;
 ---
-<section class="band rule" id="hablemos">
+<section class="band contact-band" id="hablemos">
   <div class="contact">
     <div>
       <h2>{c.h}</h2>
+      <p class="contact-p">{c.p}</p>
       <p class="mail">
         <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
         <button type="button" id="copy" class="ghost" data-done={c.copied}>{c.copy}</button>
       </p>
     </div>
-    <form id="form" novalidate data-msg={JSON.stringify({ need: c.need, sent: c.sent, fail: c.fail, mail: c.mail, who: c.who })} data-email={EMAIL}>
+    <form id="form" novalidate data-msg={JSON.stringify({ need: c.need, sent: c.sent, fail: c.fail, mail: c.mail, who: c.who, seat: c.seat })} data-email={EMAIL}>
       <fieldset class="who">
         <legend class="sr">{c.kinds[0][1]}</legend>
         {c.kinds.map(([value, label], i) => (
@@ -21,14 +22,15 @@ const { c } = Astro.props;
           </>
         ))}
       </fieldset>
+      <p class="seat-chip" id="seat-chip" hidden><span>{c.seat}</span> <b id="seat-v"></b></p>
       <div class="pair">
         <label class="fld"><input type="text" id="f-name" name="nombre" placeholder=" " autocomplete="name" /><span>{c.name}</span></label>
         <label class="fld"><input type="email" id="f-email" name="email" placeholder=" " autocomplete="email" /><span>{c.email}</span></label>
       </div>
-      <label class="fld"><input type="text" id="f-who" name="detalle" placeholder=" " /><span id="who-l">{c.who.marca}</span></label>
+      <label class="fld"><input type="text" id="f-who" name="detalle" placeholder=" " /><span id="who-l">{c.who.creador}</span></label>
       <label class="fld"><textarea id="f-msg" name="mensaje" placeholder=" " rows="4"></textarea><span>{c.msg}</span></label>
       <label class="chk"><input type="checkbox" id="f-ok" /><span>{c.ok}</span></label>
-      <button type="submit" class="send">{c.send} →</button>
+      <button type="submit" class="btn ink send">{c.send}</button>
       <p id="status" role="status"></p>
     </form>
   </div>
@@ -44,18 +46,27 @@ const { c } = Astro.props;
   const EMAIL = form.dataset.email;
   const $ = (id) => document.getElementById(id);
   const kind = () => form.querySelector('input[name=kind]:checked').value;
-  const paint = () => { $('who-l').textContent = msg.who[kind()]; };
+  let seat = '';
+  const paint = () => {
+    $('who-l').textContent = msg.who[kind()];
+    const show = seat && kind() === 'creador';
+    $('seat-chip').hidden = !show;
+    $('seat-v').textContent = seat;
+  };
 
   form.querySelectorAll('input[name=kind]').forEach((r) => r.addEventListener('change', paint));
   document.addEventListener('click', (e) => {
     const a = e.target.closest('[data-pick]');
     if (!a) return;
     const r = $('k-' + a.dataset.pick);
-    if (r) { r.checked = true; paint(); }
+    if (r) r.checked = true;
+    if (a.dataset.seat) seat = a.dataset.seat;
+    paint();
   });
 
   $('copy').addEventListener('click', async (e) => {
-    try { await navigator.clipboard.writeText(EMAIL); e.currentTarget.textContent = e.currentTarget.dataset.done; } catch (err) {}
+    const b = e.currentTarget;
+    try { await navigator.clipboard.writeText(EMAIL); b.textContent = b.dataset.done; } catch (err) {}
   });
 
   form.addEventListener('submit', async (e) => {
@@ -65,18 +76,21 @@ const { c } = Astro.props;
     const email = $('f-email').value.trim();
     if (!name || !/^\S+@\S+\.\S+$/.test(email) || !$('f-ok').checked) { s.textContent = msg.need; return; }
     const data = { tipo: kind(), nombre: name, email, detalle: $('f-who').value.trim(), mensaje: $('f-msg').value.trim() };
+    if (seat && data.tipo === 'creador') data.asiento = seat;
     if (FORM_ENDPOINT) {
       try {
         const r = await fetch(FORM_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) });
         if (!r.ok) throw new Error(String(r.status));
         s.textContent = msg.sent;
-        form.reset(); paint();
+        form.reset(); seat = ''; paint();
       } catch (err) { s.textContent = msg.fail; }
       return;
     }
-    const subject = 'Web · ' + data.tipo + ' · ' + name;
-    const body = [msg.who[data.tipo] + ': ' + data.detalle, '', data.mensaje, '', name + ' · ' + email].join('\n');
-    location.href = 'mailto:' + EMAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+    const subject = 'Web: ' + data.tipo + ', ' + name + (data.asiento ? ', ' + data.asiento : '');
+    const lines = [msg.who[data.tipo] + ': ' + data.detalle];
+    if (data.asiento) lines.push(msg.seat + ': ' + data.asiento);
+    lines.push('', data.mensaje, '', name + ', ' + email);
+    location.href = 'mailto:' + EMAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(lines.join('\n'));
     s.textContent = msg.mail;
   });
 </script>

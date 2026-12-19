@@ -18,6 +18,9 @@ npm run build     # genera la web final en dist/
 | --- | --- |
 | Todos los textos (español e inglés), email y redes | `src/content.js` |
 | Panel de salidas de la portada | `src/content.js` (filas) y `src/components/Board.astro` |
+| Vídeos de ejemplo ("Así se ve una campaña") | `src/content.js` (`reels`) y `src/components/Reels.astro` |
+| Plazas del primer grupo y asientos ocupados | `src/content.js` (`SEATS`) y `src/components/Seats.astro` |
+| Condiciones para creadores | `src/content.js` (`fare`) |
 | Estructura de la página | `src/components/Home.astro` |
 | Formulario de contacto | `src/components/Contact.astro` |
 | Colores, tipografía y diseño | `src/styles/global.css` |
@@ -43,6 +46,9 @@ Cualquier hosting de webs estáticas sirve. La forma más sencilla:
 4. Conecta el dominio `afueratalent.com` desde el panel del hosting.
 
 ## Pendiente
+
+- Confirmar entre los socios las condiciones que se publican (20 % de comisión, cobro en 15 días, 12 meses con salida a los 3, sin exclusividad fuera de campañas). Ahora son una propuesta.
+- Cuando entre un creador, añadir su asiento a `SEATS.taken`.
 
 - Comprar el dominio y crear el correo `hola@afueratalent.com`.
 - Crear las cuentas @afueratalent en Instagram y TikTok.

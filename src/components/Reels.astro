@@ -1,0 +1,27 @@
+---
+// Fila de vídeos verticales de ejemplo. Son formatos, no campañas reales.
+// Cuando tengáis vídeos de verdad, cada pieza puede llevar un <video> en lugar del texto.
+const { r } = Astro.props;
+---
+<section class="band reels-band" id="formatos">
+  <div class="head">
+    <h2>{r.h}</h2>
+    <p>{r.p}</p>
+  </div>
+  <ul class="reels" role="list">
+    {r.items.map((it) => (
+      <li class="reel-item">
+        <div class={`reel ${it.tone}`}>
+          <div class="reel-bars" aria-hidden="true"><b></b><b></b><b></b></div>
+          <span class="reel-city">{it.city}</span>
+          <p class="reel-hook">{it.hook.map((line, i) => <>{i > 0 && <br />}<span>{line}</span></>)}</p>
+          <div class="reel-foot">
+            <span class="reel-paid">{r.paid}</span>
+            <span class="reel-len">{it.len}</span>
+          </div>
+        </div>
+        <p class="reel-for">{r.for} {it.sector}</p>
+      </li>
+    ))}
+  </ul>
+</section>
