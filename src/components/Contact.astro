@@ -1,0 +1,82 @@
+---
+import { EMAIL } from '../content.js';
+const { c } = Astro.props;
+---
+<section class="band rule" id="hablemos">
+  <div class="contact">
+    <div>
+      <h2>{c.h}</h2>
+      <p class="mail">
+        <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+        <button type="button" id="copy" class="ghost" data-done={c.copied}>{c.copy}</button>
+      </p>
+    </div>
+    <form id="form" novalidate data-msg={JSON.stringify({ need: c.need, sent: c.sent, fail: c.fail, mail: c.mail, who: c.who })} data-email={EMAIL}>
+      <fieldset class="who">
+        <legend class="sr">{c.kinds[0][1]}</legend>
+        {c.kinds.map(([value, label], i) => (
+          <>
+            <input type="radio" name="kind" id={`k-${value}`} value={value} checked={i === 0} />
+            <label for={`k-${value}`}>{label}</label>
+          </>
+        ))}
+      </fieldset>
+      <div class="pair">
+        <label class="fld"><input type="text" id="f-name" name="nombre" placeholder=" " autocomplete="name" /><span>{c.name}</span></label>
+        <label class="fld"><input type="email" id="f-email" name="email" placeholder=" " autocomplete="email" /><span>{c.email}</span></label>
+      </div>
+      <label class="fld"><input type="text" id="f-who" name="detalle" placeholder=" " /><span id="who-l">{c.who.marca}</span></label>
+      <label class="fld"><textarea id="f-msg" name="mensaje" placeholder=" " rows="4"></textarea><span>{c.msg}</span></label>
+      <label class="chk"><input type="checkbox" id="f-ok" /><span>{c.ok}</span></label>
+      <button type="submit" class="send">{c.send} →</button>
+      <p id="status" role="status"></p>
+    </form>
+  </div>
+</section>
+
+<script>
+  // Cuando tengáis Formspree (o similar), poned aquí su dirección y el formulario enviará directamente.
+  // Mientras esté vacía, se abre el correo del visitante con el mensaje ya escrito.
+  const FORM_ENDPOINT = '';
+
+  const form = document.getElementById('form');
+  const msg = JSON.parse(form.dataset.msg);
+  const EMAIL = form.dataset.email;
+  const $ = (id) => document.getElementById(id);
+  const kind = () => form.querySelector('input[name=kind]:checked').value;
+  const paint = () => { $('who-l').textContent = msg.who[kind()]; };
+
+  form.querySelectorAll('input[name=kind]').forEach((r) => r.addEventListener('change', paint));
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('[data-pick]');
+    if (!a) return;
+    const r = $('k-' + a.dataset.pick);
+    if (r) { r.checked = true; paint(); }
+  });
+
+  $('copy').addEventListener('click', async (e) => {
+    try { await navigator.clipboard.writeText(EMAIL); e.currentTarget.textContent = e.currentTarget.dataset.done; } catch (err) {}
+  });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const s = $('status');
+    const name = $('f-name').value.trim();
+    const email = $('f-email').value.trim();
+    if (!name || !/^\S+@\S+\.\S+$/.test(email) || !$('f-ok').checked) { s.textContent = msg.need; return; }
+    const data = { tipo: kind(), nombre: name, email, detalle: $('f-who').value.trim(), mensaje: $('f-msg').value.trim() };
+    if (FORM_ENDPOINT) {
+      try {
+        const r = await fetch(FORM_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) });
+        if (!r.ok) throw new Error(String(r.status));
+        s.textContent = msg.sent;
+        form.reset(); paint();
+      } catch (err) { s.textContent = msg.fail; }
+      return;
+    }
+    const subject = 'Web · ' + data.tipo + ' · ' + name;
+    const body = [msg.who[data.tipo] + ': ' + data.detalle, '', data.mensaje, '', name + ' · ' + email].join('\n');
+    location.href = 'mailto:' + EMAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+    s.textContent = msg.mail;
+  });
+</script>

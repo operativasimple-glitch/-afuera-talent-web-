@@ -1,0 +1,57 @@
+---
+// Panel de salidas tipo aeropuerto (split-flap). Cada letra va en su propia pieza.
+const { b } = Astro.props;
+const tiles = (text, n) => text.toUpperCase().padEnd(n, ' ').slice(0, n).split('');
+const W = { time: 5, dest: 8, story: 22, status: 14 };
+---
+<figure class="board" aria-label={b.title}>
+  <div class="board-top">
+    <span class="board-title">{b.title}</span>
+    <span class="board-clock"><span class="dim">{b.clock}</span> <time id="clock">--:--</time></span>
+  </div>
+  <div class="board-head" aria-hidden="true">
+    {b.cols.map((col) => <span>{col}</span>)}
+  </div>
+  <ol class="board-rows">
+    {b.rows.map(([time, dest, story, status, kind]) => (
+      <li class="row">
+        <span class="cell time" aria-label={time}>{tiles(time, W.time).map((ch) => <i data-c={ch}>{ch}</i>)}</span>
+        <span class="cell dest" aria-label={dest}>{tiles(dest, W.dest).map((ch) => <i data-c={ch}>{ch}</i>)}</span>
+        <span class="cell story" aria-label={story}>{tiles(story, W.story).map((ch) => <i data-c={ch}>{ch}</i>)}</span>
+        <span class={`cell status ${kind}`} aria-label={status}><b class="lamp"></b>{tiles(status, W.status).map((ch) => <i data-c={ch}>{ch}</i>)}</span>
+      </li>
+    ))}
+  </ol>
+</figure>
+
+<script>
+  const clock = document.getElementById('clock');
+  const tick = () => {
+    const d = new Date();
+    clock.textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  };
+  tick();
+  setInterval(tick, 15000);
+
+  // Animación de las piezas: cada letra pasa por varias antes de quedarse en la suya.
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!still) {
+    const abc = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    const pieces = [...document.querySelectorAll('.board i')];
+    pieces.forEach((el, n) => {
+      const target = el.dataset.c;
+      if (target === ' ') return;
+      const row = el.closest('.row');
+      const rowIndex = [...row.parentNode.children].indexOf(row);
+      let left = 6 + Math.floor(Math.random() * 10);
+      const start = 250 + rowIndex * 140 + (n % 22) * 18;
+      setTimeout(function flip() {
+        el.classList.remove('flip');
+        void el.offsetWidth;
+        el.classList.add('flip');
+        el.textContent = left > 0 ? abc[Math.floor(Math.random() * abc.length)] : target;
+        if (left-- > 0) setTimeout(flip, 55);
+      }, start);
+    });
+  }
+</script>

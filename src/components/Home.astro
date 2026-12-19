@@ -1,0 +1,89 @@
+---
+import Base from '../layouts/Base.astro';
+import Board from './Board.astro';
+import Contact from './Contact.astro';
+import { t, INSTAGRAM, TIKTOK } from '../content.js';
+
+const { lang } = Astro.props;
+const c = t[lang];
+---
+<Base c={c}>
+  <header class="top">
+    <a class="logo" href={lang === 'es' ? '/' : '/en/'}>Afuera <span>Talent</span></a>
+    <nav class="menu" aria-label="Menu">
+      <a href="#talento">{c.nav.talent}</a>
+      <a href="#marcas">{c.nav.brands}</a>
+      <a href="#nosotros">{c.nav.about}</a>
+      <a href="#hablemos">{c.nav.contact}</a>
+    </nav>
+    <a class="lang" href={c.other.href} hreflang={c.other.code.toLowerCase()}>{c.other.code}</a>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-text">
+        <h1>{c.hero.h1}</h1>
+        <div class="hero-side">
+          <p>{c.hero.sub}</p>
+          <p class="links">
+            <a class="arrow" href="#hablemos" data-pick="marca">{c.hero.brand} ↗</a>
+            <a class="arrow" href="#hablemos" data-pick="creador">{c.hero.creator} ↗</a>
+          </p>
+        </div>
+      </div>
+      <Board b={c.board} />
+    </section>
+
+    <section class="band" id="nosotros">
+      <p class="manifesto">{c.about.big}</p>
+      <div class="split">
+        <p>{c.about.a}</p>
+        <p>{c.about.b}</p>
+      </div>
+    </section>
+
+    <section class="band rule" id="talento">
+      <div class="head">
+        <h2>{c.talent.h}</h2>
+        <p>{c.talent.p}</p>
+      </div>
+      <div class="cols">
+        <div>
+          <h3>{c.talent.doH}</h3>
+          <ul class="lines">{c.talent.do.map((x) => <li>{x}</li>)}</ul>
+        </div>
+        <div>
+          <h3>{c.talent.lookH}</h3>
+          <ul class="lines">{c.talent.look.map((x) => <li>{x}</li>)}</ul>
+        </div>
+      </div>
+      <a class="arrow" href="#hablemos" data-pick="creador">{c.talent.cta} ↗</a>
+    </section>
+
+    <section class="band blue" id="marcas">
+      <div class="head">
+        <h2>{c.brands.h}</h2>
+        <p>{c.brands.p}</p>
+      </div>
+      <ul class="big">{c.brands.list.map((x) => <li>{x}</li>)}</ul>
+      <div class="after">
+        <p>{c.brands.process}</p>
+        <a class="arrow" href="#hablemos" data-pick="marca">{c.brands.cta} ↗</a>
+      </div>
+    </section>
+
+    <Contact c={c.contact} />
+  </main>
+
+  <footer class="foot">
+    <p class="foot-word">Afuera</p>
+    <div class="foot-row">
+      <span>Afuera Talent · {c.foot.where}</span>
+      <span class="social">
+        <a href={INSTAGRAM}>Instagram ↗</a>
+        <a href={TIKTOK}>TikTok ↗</a>
+      </span>
+      <span>© {new Date().getFullYear()}</span>
+    </div>
+  </footer>
+</Base>
