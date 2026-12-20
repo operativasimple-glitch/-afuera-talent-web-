@@ -17,13 +17,14 @@ npm run build     # genera la web final en dist/
 | Qué | Archivo |
 | --- | --- |
 | Todos los textos (español e inglés), email y redes | `src/content.js` |
-| Panel de salidas de la portada | `src/content.js` (filas) y `src/components/Board.astro` |
+| Globo de la portada: rutas y textos | `src/content.js` (filas de `board` y `ROUTES`, en el mismo orden) y `src/components/Globe.astro` |
+| Continentes del globo | `src/globe/land.js` (generado a partir de Natural Earth) |
 | Vídeos de ejemplo ("Así se ve una campaña") | `src/content.js` (`reels`) y `src/components/Reels.astro` |
 | Plazas del primer grupo y asientos ocupados | `src/content.js` (`SEATS`) y `src/components/Seats.astro` |
 | Condiciones para creadores | `src/content.js` (`fare`) |
 | Estructura de la página | `src/components/Home.astro` |
 | Formulario de contacto | `src/components/Contact.astro` |
-| Colores, tipografía y diseño | `src/styles/global.css` |
+| Colores (negro y degradado de atardecer), tipografía y diseño | `src/styles/global.css` (variables al principio) |
 | Dominio | `astro.config.mjs` (`site`) |
 
 ## Formulario

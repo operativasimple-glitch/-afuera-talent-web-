@@ -199,11 +199,14 @@ h2 { font-size: clamp(40px, 5vw, 80px); font-weight: 700; font-stretch: 105%; li
 .fare-rows dd { max-width: 62ch; color: var(--text-soft); font-size: 18px; }
 @media (max-width: 760px) { .fare-rows > div { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
 
-/* marcas */
+/* marcas: una luz de atardecer al fondo */
+.brands-band { position: relative; overflow: hidden; }
+.brands-band::before { content: ''; position: absolute; left: 50%; top: 40px; width: min(1000px, 110vw); height: 420px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 79, 163, 0.22), rgba(255, 122, 26, 0.1) 55%, transparent); filter: blur(30px); pointer-events: none; }
+.brands-band > * { position: relative; }
 h3.sub { font-size: 16px; font-weight: 650; color: var(--text-soft); margin-bottom: 18px; }
 .steps { list-style: none; margin: 0 auto clamp(48px, 6vw, 80px); padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; counter-reset: step; }
 .steps li { counter-increment: step; display: grid; align-content: start; gap: 8px; padding-top: 16px; border-top: 1px solid var(--line); }
-.steps li::before { content: counter(step); font-size: 44px; font-weight: 800; line-height: 1; margin-bottom: 8px; }
+.steps li::before { content: counter(step); justify-self: start; font-size: 52px; font-weight: 800; line-height: 1; margin-bottom: 8px; background: var(--sunset); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .steps strong { font-size: 21px; font-weight: 700; line-height: 1.15; }
 .steps span { color: var(--text-soft); max-width: 30ch; }
 @media (max-width: 960px) { .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -223,7 +226,8 @@ details p { padding: 0 0 24px; max-width: 58ch; color: var(--text-soft); font-si
 @media (max-width: 860px) { .faq { grid-template-columns: minmax(0, 1fr); } }
 
 /* contacto */
-.contact { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: clamp(28px, 5vw, 80px); }
+.contact { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: clamp(28px, 5vw, 80px); align-items: start; }
+.contact form { padding: clamp(22px, 3vw, 40px); }
 @media (max-width: 860px) { .contact { grid-template-columns: minmax(0, 1fr); } }
 .contact-p { font-size: 19px; margin-top: 20px; color: var(--text-soft); }
 .mail { margin-top: 14px; font-size: clamp(19px, 2vw, 26px); font-weight: 600; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
@@ -254,7 +258,7 @@ form { display: grid; gap: 22px; }
 /* pie */
 .foot { background: var(--bg); color: var(--text); padding: clamp(40px, 6vw, 80px) var(--pad) 24px; border-top: 1px solid var(--line); }
 .foot > * { max-width: var(--max); margin-inline: auto; }
-.foot-word { font-weight: 800; font-stretch: 120%; font-size: clamp(48px, 16vw, 250px); line-height: 0.8; letter-spacing: -0.03em; text-transform: uppercase; }
+.foot-word { font-weight: 800; font-stretch: 120%; font-size: clamp(48px, 16vw, 250px); line-height: 0.86; letter-spacing: -0.03em; text-transform: uppercase; background: var(--sunset); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .foot-row { display: flex; flex-wrap: wrap; gap: 12px 32px; justify-content: space-between; margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 14px; color: var(--text-soft); }
 .social { display: flex; gap: 20px; flex-wrap: wrap; }
 .social a { text-decoration: none; }

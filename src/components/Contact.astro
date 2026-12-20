@@ -12,7 +12,7 @@ const { c } = Astro.props;
         <button type="button" id="copy" class="ghost" data-done={c.copied}>{c.copy}</button>
       </p>
     </div>
-    <form id="form" novalidate data-msg={JSON.stringify({ need: c.need, sent: c.sent, fail: c.fail, mail: c.mail, who: c.who, seat: c.seat })} data-email={EMAIL}>
+    <form id="form" class="glass" novalidate data-msg={JSON.stringify({ need: c.need, sent: c.sent, fail: c.fail, mail: c.mail, who: c.who, seat: c.seat })} data-email={EMAIL}>
       <fieldset class="who">
         <legend class="sr">{c.kinds[0][1]}</legend>
         {c.kinds.map(([value, label], i) => (
