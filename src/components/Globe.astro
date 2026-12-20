@@ -1,0 +1,238 @@
+---
+// Globo 3D de la portada. Sustituye al panel de salidas: cada fila del panel es una ruta del globo.
+// Las rutas (origen y destino) están en ROUTES, en src/content.js. Los continentes, en src/globe/land.js.
+import { ROUTES } from '../content.js';
+const { b } = Astro.props;
+const [first] = b.rows;
+---
+<figure class="globe" aria-label={b.title} data-rows={JSON.stringify(b.rows)} data-routes={JSON.stringify(ROUTES)}>
+  <div class="globe-stage">
+    <div class="globe-glow" aria-hidden="true"></div>
+    <canvas aria-hidden="true"></canvas>
+  </div>
+  <figcaption class="route" aria-hidden="true">
+    <span class="route-k">{b.title}</span>
+    <span class="route-time">{first[0]}</span>
+    <span class="route-dest">{first[1]}</span>
+    <span class="route-story">{first[2]}</span>
+    <span class={`route-status ${first[4]}`}>{first[3]}</span>
+  </figcaption>
+  <ol class="sr">
+    {b.rows.map(([time, dest, story, status]) => <li>{time}, {dest}: {story}. {status}.</li>)}
+  </ol>
+</figure>
+
+<script>
+  import { LAND } from '../globe/land.js';
+
+  const D = Math.PI / 180;
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const vec = (lat, lon) => [Math.cos(lat * D) * Math.sin(lon * D), Math.sin(lat * D), Math.cos(lat * D) * Math.cos(lon * D)];
+  // Diferencia de ángulos por el camino más corto.
+  const turn = (to, from) => Math.atan2(Math.sin(to - from), Math.cos(to - from));
+
+  const fig = document.querySelector('.globe');
+  if (fig) start(fig);
+
+  function start(fig) {
+    const canvas = fig.querySelector('canvas');
+    const ctx = canvas.getContext('2d');
+    const rows = JSON.parse(fig.dataset.rows);
+    const routes = JSON.parse(fig.dataset.routes);
+    const cap = ['time', 'dest', 'story', 'status'].map((k) => fig.querySelector('.route-' + k));
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const fine = matchMedia('(pointer: fine)').matches;
+    const STOPS = ['#ff4fa3', '#ff3b30', '#ff7a1a', '#ffc93c'];
+
+    // Puntos de tierra, con menos columnas cerca de los polos para que la densidad sea pareja.
+    const bin = atob(LAND.bits);
+    const land = [];
+    for (let r = 0; r < LAND.h; r++) {
+      const lat = 90 - (r + 0.5) * (180 / LAND.h);
+      if (lat < -58) continue;
+      const step = Math.max(1, Math.round(1 / Math.cos(lat * D)));
+      for (let c = 0; c < LAND.w; c += step) {
+        const i = r * LAND.w + c;
+        if (bin.charCodeAt(i >> 3) & (0x80 >> (i & 7))) land.push(...vec(lat, -180 + (c + 0.5) * (360 / LAND.w)));
+      }
+    }
+    const L = new Float32Array(land);
+
+    // Arcos: círculos máximos elevados sobre la superficie; cuanto más lejos, más altos.
+    const arcs = routes.map(({ from, to }) => {
+      const a = vec(...from), b = vec(...to);
+      const om = Math.acos(clamp(a[0] * b[0] + a[1] * b[1] + a[2] * b[2], -1, 1));
+      const lift = 0.05 + 0.3 * (om / Math.PI);
+      const N = 72, p = [];
+      for (let k = 0; k <= N; k++) {
+        const t = k / N;
+        const wa = Math.sin((1 - t) * om) / Math.sin(om), wb = Math.sin(t * om) / Math.sin(om);
+        const h = 1 + lift * Math.sin(Math.PI * t);
+        p.push([(wa * a[0] + wb * b[0]) * h, (wa * a[1] + wb * b[1]) * h, (wa * a[2] + wb * b[2]) * h]);
+      }
+      const m = [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+      const ml = Math.hypot(...m);
+      return { p, lat: Math.asin(m[1] / ml) / D, lon: Math.atan2(m[0], m[2]) / D };
+    });
+
+    const aim = (k) => [-arcs[k].lon * D, clamp(arcs[k].lat * 0.6, -12, 32) * D];
+    let active = 0, switched = 0, last = 0, running = false, onScreen = true;
+    let [rot, tilt] = aim(0);
+    let px = 0, py = 0;
+    let W = 0, H = 0, dpr = 1, R = 0, cx = 0, cy = 0;
+
+    function size() {
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      W = canvas.width = Math.round(canvas.clientWidth * dpr);
+      H = canvas.height = Math.round(canvas.clientHeight * dpr);
+      R = Math.min(W, H) * 0.42;
+      cx = W / 2;
+      cy = H / 2;
+    }
+
+    function setActive(k, now) {
+      active = k;
+      switched = now;
+      const [time, dest, story, status, kind] = rows[k];
+      cap[0].textContent = time;
+      cap[1].textContent = dest;
+      cap[2].textContent = story;
+      cap[3].textContent = status;
+      cap[3].className = 'route-status ' + kind;
+    }
+
+    function draw(now) {
+      const cr = Math.cos(rot), sr = Math.sin(rot), ct = Math.cos(tilt), st = Math.sin(tilt);
+      const proj = (x, y, z) => {
+        const x1 = x * cr + z * sr, z1 = -x * sr + z * cr;
+        const y2 = y * ct - z1 * st, z2 = y * st + z1 * ct;
+        return [cx + x1 * R, cy - y2 * R, z2, x1 * x1 + y2 * y2];
+      };
+      ctx.clearRect(0, 0, W, H);
+
+      // Esfera: cuerpo oscuro, brillo arriba a la izquierda y atmósfera en el borde.
+      ctx.globalAlpha = 1;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.fillStyle = '#060508';
+      ctx.fill();
+      const hx = cx - R * 0.35, hy = cy - R * 0.4;
+      const shine = ctx.createRadialGradient(hx, hy, 0, hx, hy, R * 1.6);
+      shine.addColorStop(0, 'rgba(255,255,255,0.09)');
+      shine.addColorStop(0.45, 'rgba(255,255,255,0.025)');
+      shine.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = shine;
+      ctx.fill();
+      const rim = ctx.createRadialGradient(cx, cy, R * 0.96, cx, cy, R * 1.14);
+      rim.addColorStop(0, 'rgba(255,79,163,0)');
+      rim.addColorStop(0.25, 'rgba(255,79,163,0.32)');
+      rim.addColorStop(0.6, 'rgba(255,122,26,0.12)');
+      rim.addColorStop(1, 'rgba(255,122,26,0)');
+      ctx.fillStyle = rim;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R * 1.14, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Tierra: solo la cara visible, más clara cuanto más de frente.
+      const s = Math.max(1, R / 230);
+      ctx.fillStyle = '#ffffff';
+      for (let i = 0; i < L.length; i += 3) {
+        const x = L[i], y = L[i + 1], z = L[i + 2];
+        const x1 = x * cr + z * sr, z1 = -x * sr + z * cr;
+        const z2 = y * st + z1 * ct;
+        if (z2 <= 0) continue;
+        const y2 = y * ct - z1 * st;
+        ctx.globalAlpha = 0.14 + 0.7 * z2;
+        ctx.fillRect(cx + x1 * R - s / 2, cy - y2 * R - s / 2, s, s);
+      }
+
+      // Rutas: todas tenues; la activa se dibuja de origen a destino y brilla.
+      ctx.lineCap = 'round';
+      arcs.forEach((arc, k) => {
+        const on = k === active;
+        const pts = arc.p.map((q) => proj(q[0], q[1], q[2]));
+        const A = pts[0], B = pts[pts.length - 1];
+        const grad = ctx.createLinearGradient(A[0], A[1], B[0], B[1]);
+        STOPS.forEach((c, i) => grad.addColorStop(i / (STOPS.length - 1), c));
+        const progress = on ? (still ? 1 : clamp((now - switched) / 1400, 0, 1)) : 1;
+        const end = Math.round(progress * (pts.length - 1));
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = (on ? 2.6 : 1.1) * dpr;
+        ctx.globalAlpha = on ? 1 : 0.32;
+        ctx.beginPath();
+        let pen = false;
+        for (let i = 0; i <= end; i++) {
+          const q = pts[i];
+          if (q[2] > 0 || q[3] > 1) { pen ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); pen = true; }
+          else pen = false;
+        }
+        ctx.stroke();
+
+        const dot = (q, r, color, alpha) => {
+          if (!(q[2] > 0 || q[3] > 1)) return;
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.arc(q[0], q[1], r * dpr, 0, Math.PI * 2);
+          ctx.fill();
+        };
+        dot(A, on ? 3 : 2, '#ffffff', on ? 0.9 : 0.35);
+        if (on) {
+          const head = pts[end];
+          dot(head, 9, STOPS[3], 0.18);
+          dot(head, 4, STOPS[3], 1);
+          if (progress === 1 && (B[2] > 0 || B[3] > 1)) {
+            ctx.globalAlpha = 1;
+            ctx.fillStyle = '#ffffff';
+            ctx.font = `650 ${14 * dpr}px Archivo, sans-serif`;
+            ctx.fillText(rows[k][1], B[0] + 12 * dpr, B[1] - 10 * dpr);
+          }
+        } else {
+          dot(B, 2, '#ffffff', 0.35);
+        }
+      });
+      ctx.globalAlpha = 1;
+    }
+
+    function frame(now) {
+      if (!running) return;
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      if (now - switched > 3200) setActive((active + 1) % arcs.length, now);
+      const [r0, t0] = aim(active);
+      const drift = ((now - switched) / 1000) * 3 * D;
+      const ease = 1 - Math.exp(-dt * 1.8);
+      rot += turn(r0 + drift + px * 0.3, rot) * ease;
+      tilt += (t0 - py * 0.18 - tilt) * ease;
+      draw(now);
+      requestAnimationFrame(frame);
+    }
+
+    function toggle() {
+      const want = onScreen && !document.hidden && !still;
+      if (want && !running) {
+        running = true;
+        last = performance.now();
+        requestAnimationFrame(frame);
+      } else if (!want) {
+        running = false;
+      }
+    }
+
+    size();
+    setActive(0, performance.now());
+    draw(performance.now());
+
+    new ResizeObserver(() => { size(); if (!running) draw(performance.now()); }).observe(canvas);
+    // Repinta cuando llega la letra de la etiqueta de la ciudad.
+    document.fonts.ready.then(() => { if (!running) draw(performance.now()); });
+    new IntersectionObserver((e) => { onScreen = e[0].isIntersecting; toggle(); }).observe(canvas);
+    document.addEventListener('visibilitychange', toggle);
+    if (fine && !still) {
+      window.addEventListener('pointermove', (e) => {
+        px = e.clientX / window.innerWidth - 0.5;
+        py = e.clientY / window.innerHeight - 0.5;
+      }, { passive: true });
+    }
+  }
+</script>

@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import Board from './Board.astro';
+import Globe from './Globe.astro';
 import Reels from './Reels.astro';
 import Seats from './Seats.astro';
 import Contact from './Contact.astro';
@@ -24,17 +24,17 @@ const c = t[lang];
 
   <main>
     <section class="hero">
-      <div class="hero-text">
-        <h1>{c.hero.h1}</h1>
-        <div class="hero-side">
-          <p>{c.hero.sub}</p>
+      <div class="hero-in">
+        <div class="hero-copy">
+          <h1>{c.hero.h1}</h1>
+          <p class="hero-sub">{c.hero.sub}</p>
           <p class="hero-ctas">
             <a class="btn sunset" href="#embarque">{c.hero.creator}</a>
             <a class="btn ghost-light" href="#marcas">{c.hero.brand}</a>
           </p>
         </div>
+        <Globe b={c.board} />
       </div>
-      <Board b={c.board} />
     </section>
 
     <section class="picks" aria-label={`${c.pick.creator.small}, ${c.pick.brand.small}`}>

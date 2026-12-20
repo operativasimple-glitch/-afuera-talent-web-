@@ -5,6 +5,21 @@ export const EMAIL = 'hola@afueratalent.com';
 export const INSTAGRAM = 'https://www.instagram.com/afueratalent/';
 export const TIKTOK = 'https://www.tiktok.com/@afueratalent';
 
+// Rutas del globo de la portada, en el mismo orden que las filas del panel de salidas.
+// [latitud, longitud] de origen y destino. "Casa" vuelve de Berlín a Madrid.
+const CITY = {
+  madrid: [40.42, -3.7], mexico: [19.43, -99.13], bogota: [4.71, -74.07], buenosAires: [-34.6, -58.38],
+  sidney: [-33.87, 151.21], boston: [42.36, -71.06], lisboa: [38.72, -9.14], toronto: [43.65, -79.38], berlin: [52.52, 13.4],
+};
+export const ROUTES = [
+  { from: CITY.buenosAires, to: CITY.sidney },
+  { from: CITY.mexico, to: CITY.boston },
+  { from: CITY.bogota, to: CITY.lisboa },
+  { from: CITY.madrid, to: CITY.toronto },
+  { from: CITY.mexico, to: CITY.berlin },
+  { from: CITY.berlin, to: CITY.madrid },
+];
+
 // Plazas del primer grupo de creadores. "taken" son los asientos ya ocupados.
 export const SEATS = { rows: 3, letters: ['A', 'B', 'C', 'D'], taken: ['1A'] };
 
