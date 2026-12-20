@@ -63,7 +63,7 @@ const first = rows.flatMap((n) => SEATS.letters.map((l) => `${n}${l}`)).find((id
           <div class="wide"><dt>{s.to}</dt><dd>{s.toV}</dd></div>
         </dl>
         <p class="pass-note" id="pass-note"></p>
-        <a class="btn amber" id="pass-book" href="#hablemos" data-pick="creador" data-seat={first}>{s.book}</a>
+        <a class="btn sunset" id="pass-book" href="#hablemos" data-pick="creador" data-seat={first}>{s.book}</a>
         <ul class="legend" aria-hidden="true">
           <li><i class="k-free"></i>{s.free}</li>
           <li><i class="k-taken"></i>{s.taken}</li>

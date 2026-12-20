@@ -19,7 +19,7 @@ const c = t[lang];
       <a href="#preguntas">{c.nav.faq}</a>
     </nav>
     <a class="lang" href={c.other.href} hreflang={c.other.code.toLowerCase()} aria-label={c.other.name}>{c.other.code}</a>
-    <a class="btn amber small" href="#embarque">{c.nav.cta}</a>
+    <a class="btn sunset small" href="#embarque">{c.nav.cta}</a>
   </header>
 
   <main>
@@ -29,8 +29,8 @@ const c = t[lang];
         <div class="hero-side">
           <p>{c.hero.sub}</p>
           <p class="hero-ctas">
-            <a class="btn ink" href="#embarque">{c.hero.creator}</a>
-            <a class="btn line" href="#marcas">{c.hero.brand}</a>
+            <a class="btn sunset" href="#embarque">{c.hero.creator}</a>
+            <a class="btn ghost-light" href="#marcas">{c.hero.brand}</a>
           </p>
         </div>
       </div>
@@ -83,7 +83,7 @@ const c = t[lang];
       </ol>
       <h3 class="sub">{c.brands.sectorsH}</h3>
       <ul class="chips" role="list">{c.brands.sectors.map((x) => <li>{x}</li>)}</ul>
-      <a class="btn paper" href="#hablemos" data-pick="marca">{c.brands.cta}</a>
+      <a class="btn sunset" href="#hablemos" data-pick="marca">{c.brands.cta}</a>
     </section>
 
     <section class="band faq-band" id="preguntas">
