@@ -21,7 +21,7 @@ const first = rows.flatMap((n) => SEATS.letters.map((l) => `${n}${l}`)).find((id
     </div>
 
     <div class="seats-ui">
-      <div class="cabin" role="group" aria-label={s.cabin}>
+      <div class="cabin glass" role="group" aria-label={s.cabin}>
         <div class="nose" aria-hidden="true"></div>
         <div class="cabin-letters" aria-hidden="true">
           <span>{SEATS.letters[0]}</span><span>{SEATS.letters[1]}</span><span></span><span>{SEATS.letters[2]}</span><span>{SEATS.letters[3]}</span>
@@ -48,7 +48,7 @@ const first = rows.flatMap((n) => SEATS.letters.map((l) => `${n}${l}`)).find((id
         ))}
       </div>
 
-      <div class="pass" id="pass" aria-live="polite" data-taken-note={s.takenNote}>
+      <div class="pass glass" id="pass" aria-live="polite" data-taken-note={s.takenNote}>
         <div class="pass-top">
           <span class="pass-brand">Afuera Talent</span>
           <span class="pass-left">{s.left(freeCount)}</span>

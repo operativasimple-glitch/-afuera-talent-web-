@@ -57,17 +57,11 @@ const c = t[lang];
         <h2>{c.fare.h}</h2>
         <p>{c.fare.p}</p>
       </div>
-      <div class="ticket">
-        <div class="ticket-stub">
-          <span class="ticket-name">{c.fare.ticket}</span>
-          <span class="ticket-code" aria-hidden="true">AFT</span>
-        </div>
-        <dl class="ticket-rows">
-          {c.fare.rows.map(([k, v]) => (
-            <div><dt>{k}</dt><dd>{v}</dd></div>
-          ))}
-        </dl>
-      </div>
+      <dl class="fare-rows glass">
+        {c.fare.rows.map(([k, v]) => (
+          <div><dt>{k}</dt><dd>{v}</dd></div>
+        ))}
+      </dl>
     </section>
 
     <section class="band brands-band" id="marcas">
