@@ -39,12 +39,20 @@ Para que envíe directamente:
 
 ## Publicarla
 
-Cualquier hosting de webs estáticas sirve. La forma más sencilla:
+La web ya trae `netlify.toml`, así que en Netlify no hay que configurar nada:
 
-1. Sube este repositorio a GitHub.
-2. En Netlify o Vercel, crea un sitio nuevo desde ese repositorio.
-3. Comando de build: `npm run build`. Carpeta a publicar: `dist`.
-4. Conecta el dominio `afueratalent.com` desde el panel del hosting.
+1. Entra en netlify.com con tu cuenta de GitHub.
+2. "Add new site" > "Import an existing project" > GitHub > este repositorio.
+3. Pulsa "Deploy". Sale en una dirección del tipo `algo.netlify.app`.
+4. Cada vez que se suba un cambio a `main`, la web se actualiza sola.
+5. Cuando tengáis `afueratalent.com`, conéctalo en "Domain management".
+
+Vercel y Cloudflare Pages también sirven: detectan Astro solos (build `npm run build`, carpeta `dist`).
+
+### Antes de que la vea todo el mundo
+
+- `INDEXABLE` en `src/content.js` está en `false`: la web funciona, pero pide a Google que no la muestre. Ponedlo en `true` cuando el correo funcione y las condiciones estén confirmadas.
+- Si cambia el dominio, cambiad `site` en `astro.config.mjs` (se usa para la imagen al compartir el enlace, `public/og.jpg`).
 
 ## Pendiente
 

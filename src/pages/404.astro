@@ -1,0 +1,24 @@
+---
+// Página para enlaces que no existen. Los servicios de hosting la muestran solos.
+import Base from '../layouts/Base.astro';
+import { t } from '../content.js';
+const c = { ...t.es, metaTitle: 'Página no encontrada | Afuera Talent' };
+---
+<Base c={c}>
+  <main class="lost">
+    <a class="logo" href="/">Afuera <span>Talent</span></a>
+    <h1>Este vuelo no existe.</h1>
+    <p>La página que buscas no está aquí. <span lang="en">This page doesn't exist.</span></p>
+    <p class="lost-links">
+      <a class="btn sunset" href="/">Volver al inicio</a>
+      <a class="btn ghost-light" href="/en/" lang="en">Go to the English site</a>
+    </p>
+  </main>
+</Base>
+
+<style>
+  .lost { min-height: 100svh; display: grid; align-content: center; gap: 24px; padding: 48px var(--pad); max-width: var(--max); margin-inline: auto; }
+  .lost .logo { justify-self: start; }
+  .lost p { color: var(--text-soft); font-size: 19px; max-width: 46ch; }
+  .lost-links { display: flex; flex-wrap: wrap; gap: 10px; }
+</style>

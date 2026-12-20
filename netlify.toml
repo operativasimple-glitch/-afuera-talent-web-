@@ -1,0 +1,7 @@
+# Configuración para publicar en Netlify. Vercel y Cloudflare Pages detectan Astro solos.
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "20"

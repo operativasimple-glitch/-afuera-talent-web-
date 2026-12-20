@@ -70,12 +70,16 @@ const [first] = b.rows;
         const h = 1 + lift * Math.sin(Math.PI * t);
         p.push([(wa * a[0] + wb * b[0]) * h, (wa * a[1] + wb * b[1]) * h, (wa * a[2] + wb * b[2]) * h]);
       }
-      const m = [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+      // La cámara mira a un punto del arco más cerca del destino que del origen,
+      // para que se vea la ciudad de llegada y no solo océano.
+      const tt = 0.68;
+      const wa = Math.sin((1 - tt) * om) / Math.sin(om), wb = Math.sin(tt * om) / Math.sin(om);
+      const m = [wa * a[0] + wb * b[0], wa * a[1] + wb * b[1], wa * a[2] + wb * b[2]];
       const ml = Math.hypot(...m);
       return { p, lat: Math.asin(m[1] / ml) / D, lon: Math.atan2(m[0], m[2]) / D };
     });
 
-    const aim = (k) => [-arcs[k].lon * D, clamp(arcs[k].lat * 0.6, -12, 32) * D];
+    const aim = (k) => [-arcs[k].lon * D, clamp(arcs[k].lat * 0.75, -30, 34) * D];
     let active = 0, switched = 0, last = 0, running = false, onScreen = true;
     let [rot, tilt] = aim(0);
     let px = 0, py = 0;

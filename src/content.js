@@ -5,6 +5,10 @@ export const EMAIL = 'hola@afueratalent.com';
 export const INSTAGRAM = 'https://www.instagram.com/afueratalent/';
 export const TIKTOK = 'https://www.tiktok.com/@afueratalent';
 
+// Mientras sea false, la web pide a Google que no la muestre en sus resultados.
+// Ponedlo en true cuando el correo funcione y las condiciones estén confirmadas.
+export const INDEXABLE = false;
+
 // Rutas del globo de la portada, en el mismo orden que las filas del panel de salidas.
 // [latitud, longitud] de origen y destino. "Casa" vuelve de Berlín a Madrid.
 const CITY = {

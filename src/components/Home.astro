@@ -18,7 +18,7 @@ const c = t[lang];
       <a href="#condiciones">{c.nav.terms}</a>
       <a href="#preguntas">{c.nav.faq}</a>
     </nav>
-    <a class="lang" href={c.other.href} hreflang={c.other.code.toLowerCase()} aria-label={c.other.name}>{c.other.code}</a>
+    <a class="lang" href={c.other.href} hreflang={c.other.code.toLowerCase()} aria-label={`${c.other.code}, ${c.other.name}`}>{c.other.code}</a>
     <a class="btn sunset small" href="#embarque">{c.nav.cta}</a>
   </header>
 
